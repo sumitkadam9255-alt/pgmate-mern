@@ -11,7 +11,7 @@ export default function Navbar() {
     <button className="mobile-menu" onClick={()=>setOpen(!open)} aria-label="Toggle menu"><Menu/></button>
     <nav className={open?"nav-links open":"nav-links"}>
       <NavLink to="/" onClick={()=>setOpen(false)}>Explore PGs</NavLink>
-      <a href="/#how" onClick={()=>setOpen(false)}>How it works</a>
+      <Link to="/#how" onClick={()=>setOpen(false)}>How it works</Link>
       {user && <NavLink to="/dashboard" onClick={()=>setOpen(false)}>Dashboard</NavLink>}
       {user?.role === "admin" && <NavLink to="/admin" onClick={()=>setOpen(false)}>Admin</NavLink>}
     </nav>

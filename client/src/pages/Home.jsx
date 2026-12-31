@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Search, MapPin, ShieldCheck, Heart, SlidersHorizontal, ArrowUpDown, Wifi, Utensils, BedDouble } from "lucide-react";
 import api from "../api";
 import { useAuth } from "../context/AuthContext";
@@ -16,12 +16,13 @@ const money = n => `₹${Number(n).toLocaleString("en-IN")}`;
 export default function Home(){
  const [pgs,setPgs]=useState([]),[loading,setLoading]=useState(true),[city,setCity]=useState("Pune"),[gender,setGender]=useState("Any"),[q,setQ]=useState(""),[budget,setBudget]=useState(""),[sharing,setSharing]=useState(""),[category,setCategory]=useState("All"),[sort,setSort]=useState("new"),[saved,setSaved]=useState([]);
  const {user}=useAuth();
+ const navigate=useNavigate();
  useEffect(()=>{api.get("/pgs").then(({data})=>setPgs(data.pgs)).catch(()=>setPgs(fallback)).finally(()=>setLoading(false));},[]);
  const filtered=useMemo(()=>{
   let list=pgs.filter(p=>(!city||p.city?.toLowerCase()===city.toLowerCase())&&(gender==="Any"||p.gender===gender)&&(category==="All"||p.gender===category)&&(budget===""||p.monthlyRent<=Number(budget))&&(sharing===""||p.sharing===Number(sharing))&&(`${p.title} ${p.area} ${p.city}`.toLowerCase().includes(q.toLowerCase())));
   if(sort==="low")list.sort((a,b)=>a.monthlyRent-b.monthlyRent);if(sort==="high")list.sort((a,b)=>b.monthlyRent-a.monthlyRent);return list;
  },[pgs,city,gender,q,budget,sharing,category,sort]);
- async function toggleFavorite(id){if(String(id).startsWith("sample")){setSaved(s=>s.includes(id)?s.filter(x=>x!==id):[...s,id]);return;}if(!user){window.location.href="/login";return;}try{const {data}=await api.post(`/pgs/${id}/favorite`);setSaved(s=>data.favorited?[...s,id]:s.filter(x=>x!==id));}catch(e){alert(e.response?.data?.message||"Could not save listing");}}
+ async function toggleFavorite(id){if(String(id).startsWith("sample")){setSaved(s=>s.includes(id)?s.filter(x=>x!==id):[...s,id]);return;}if(!user){navigate("/login");return;}try{const {data}=await api.post(`/pgs/${id}/favorite`);setSaved(s=>data.favorited?[...s,id]:s.filter(x=>x!==id));}catch(e){alert(e.response?.data?.message||"Could not save listing");}}
  function runSearch(){document.getElementById("listings")?.scrollIntoView({behavior:"smooth"});}
  return <main>
   <section className="hero"><div className="hero-content"><div className="eyebrow"><span className="pulse"></span> YOUR NEXT CHAPTER STARTS HERE</div><h1>Find a place<br/>that feels like <em>home.</em></h1><p className="hero-sub">Discover PGs, hostels and shared homes that fit your lifestyle and your budget.</p>
