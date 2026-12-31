@@ -82,7 +82,7 @@ The seed script adds demo PG listings. These are sample records, not verified li
 
 ## Deploy to GitHub Pages, Render, and MongoDB Atlas
 
-The GitHub Actions workflow deploys the React frontend to Pages on each push to `main`. The Render Blueprint (`render.yaml`) deploys the Express API.
+Once the `VITE_API_URL` repository variable is configured, the GitHub Actions workflow deploys the React frontend to Pages on each push to `main`. The Render Blueprint (`render.yaml`) deploys the Express API.
 
 1. In MongoDB Atlas, create a database user and database, then copy the connection string. Add the Render service's outbound IP addresses to the Atlas IP access list; avoid allowing access from every IP unless you understand the security tradeoff.
 2. In Render, create a Blueprint from this GitHub repository. Set `MONGO_URI` to the Atlas connection string and `CLIENT_URL` to `https://sumitkadam9255-alt.github.io`. Render generates `JWT_SECRET`. After deployment, verify `https://<render-service>.onrender.com/api/health`.
