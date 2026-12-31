@@ -80,6 +80,17 @@ npm run seed
 ```
 The seed script adds demo PG listings. These are sample records, not verified live vacancies.
 
+## Deploy to Vercel, Render, and MongoDB Atlas
+
+The repository includes a Render Blueprint for the API (`render.yaml`) and a Vercel SPA fallback (`client/vercel.json`).
+
+1. In MongoDB Atlas, create a database user and database, then copy the connection string. Add the Render service's outbound IP addresses to the Atlas IP access list; avoid allowing access from every IP unless you understand the security tradeoff.
+2. In Render, create a Blueprint from this GitHub repository. Set `MONGO_URI` to the Atlas connection string and temporarily set `CLIENT_URL` to `http://localhost:5173`. Render generates `JWT_SECRET` for the service. After deployment, verify `https://<render-service>.onrender.com/api/health`.
+3. In Vercel, import the same GitHub repository and set the project root directory to `client`. Add `VITE_API_URL` with the API base URL, for example `https://<render-service>.onrender.com/api`, then deploy.
+4. Copy the production Vercel URL into the Render service's `CLIENT_URL` setting (no trailing slash), then redeploy the API. For additional trusted origins, provide comma-separated URLs.
+
+Keep database credentials and other secrets in provider environment settings, never in the repository or `VITE_` variables. Render's free web service may sleep when idle, so the first request can take longer.
+
 ## 3. Start the frontend
 Open another terminal in `client`:
 ```bash
